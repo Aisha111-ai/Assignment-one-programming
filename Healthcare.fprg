@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='utf-8'?>
+<flowgorithm fileversion="2.18">
+    <attributes>
+        <attribute name="name" value="Community Clinic Patient Registration and Queue Priority System" />
+        <attribute name="authors" value="" />
+        <attribute name="about" value="PROG101 non-clinical registration prototype. The self-reported YES flag is not diagnosis or clinical triage; clinical staff apply clinic protocols." />
+        <attribute name="saved" value="2026-11-26 09:00:00" />
+        <attribute name="created" value="2026-11-26 09:00:00" />
+        <attribute name="edited" value="2026-11-26 09:00:00" />
+        <attribute name="comments" value="PROG101 logical design prototype. Use sample entries only; no persistent database is connected." />
+    </attributes>
+    <function name="Main" type="None" variable="" access="public">
+        <parameters />
+        <body>
+            <declare name="patientCount" type="Integer" array="False" size="" />
+            <declare name="patientIndex" type="Integer" array="False" size="" />
+            <declare name="age" type="Integer" array="False" size="" />
+            <declare name="urgentCount" type="Integer" array="False" size="" />
+            <declare name="routineCount" type="Integer" array="False" size="" />
+            <declare name="patientName" type="String" array="False" size="" />
+            <declare name="reasonForVisit" type="String" array="False" size="" />
+            <declare name="visitType" type="String" array="False" size="" />
+            <declare name="urgentResponse" type="String" array="False" size="" />
+            <declare name="priority" type="String" array="False" size="" />
+            <declare name="urgentFlag" type="Boolean" array="False" size="" />
+            <declare name="isValid" type="Boolean" array="False" size="" />
+            <declare name="validVisitType" type="Boolean" array="False" size="" />
+            <assign variable="urgentCount" expression="0" />
+            <assign variable="routineCount" expression="0" />
+            <output expression="&quot;COMMUNITY CLINIC PATIENT REGISTRATION AND QUEUE PRIORITY SYSTEM&quot;" newline="True" />
+            <output expression="&quot;This program does not diagnose or make treatment decisions.&quot;" newline="True" />
+            <output expression="&quot;Enter number of patients for this session (1-30):&quot;" newline="True" />
+            <input variable="patientCount" />
+            <while expression="patientCount &lt; 1 or patientCount &gt; 30">
+                <output expression="&quot;Invalid batch size. Enter a value from 1 to 30.&quot;" newline="True" />
+                <input variable="patientCount" />
+            </while>
+            <assign variable="patientIndex" expression="1" />
+            <while expression="patientIndex &lt;= patientCount">
+                <output expression="&quot;Enter patient name, age and reason for visit:&quot;" newline="True" />
+                <input variable="patientName" />
+                <input variable="age" />
+                <input variable="reasonForVisit" />
+                <output expression="&quot;Enter visit type: ANC, POSTNATAL, IMMUNIZATION or GENERAL:&quot;" newline="True" />
+                <input variable="visitType" />
+                <assign variable="isValid" expression="ValidatePatient(patientName, age, reasonForVisit)" />
+                <assign variable="validVisitType" expression="ValidateVisitType(visitType)" />
+                <while expression="isValid = False or validVisitType = False">
+                    <output expression="&quot;Invalid patient details or visit type. Re-enter the complete record.&quot;" newline="True" />
+                    <input variable="patientName" />
+                    <input variable="age" />
+                    <input variable="reasonForVisit" />
+                    <input variable="visitType" />
+                    <assign variable="isValid" expression="ValidatePatient(patientName, age, reasonForVisit)" />
+                    <assign variable="validVisitType" expression="ValidateVisitType(visitType)" />
+                </while>
+                <output expression="&quot;Has the patient or caregiver reported an immediate concern? Enter YES or NO:&quot;" newline="True" />
+                <input variable="urgentResponse" />
+                <while expression="urgentResponse &lt;&gt; &quot;YES&quot; and urgentResponse &lt;&gt; &quot;NO&quot;">
+                    <output expression="&quot;Please enter YES or NO only.&quot;" newline="True" />
+                    <input variable="urgentResponse" />
+                </while>
+                <assign variable="urgentFlag" expression="urgentResponse = &quot;YES&quot;" />
+                <assign variable="priority" expression="PriorityLabel(urgentFlag)" />
+                <output expression="&quot;Registration accepted. Queue number:&quot;" newline="True" />
+                <output expression="patientIndex" newline="True" />
+                <output expression="priority" newline="True" />
+                <output expression="&quot;Visit type:&quot;" newline="True" />
+                <output expression="visitType" newline="True" />
+                <if expression="urgentFlag = True">
+                    <then>
+                        <assign variable="urgentCount" expression="urgentCount + 1" />
+                    </then>
+                    <then>
+                        <output expression="&quot;Reception: alert qualified clinical staff promptly.&quot;" newline="True" />
+                    </then>
+                    <else>
+                        <assign variable="routineCount" expression="routineCount + 1" />
+                    </else>
+                </if>
+                <assign variable="patientIndex" expression="patientIndex + 1" />
+            </while>
+            <output expression="&quot;SESSION SUMMARY&quot;" newline="True" />
+            <output expression="patientCount" newline="True" />
+            <output expression="urgentCount" newline="True" />
+            <output expression="routineCount" newline="True" />
+            <output expression="&quot;Clinical staff must assess all patients using clinic protocols.&quot;" newline="True" />
+        </body>
+    </function>
+    <function name="ValidatePatient" type="Boolean" variable="result" access="public">
+        <parameters>
+            <parameter name="patientName" type="String" array="False" byreference="False" />
+            <parameter name="age" type="Integer" array="False" byreference="False" />
+            <parameter name="reasonForVisit" type="String" array="False" byreference="False" />
+        </parameters>
+        <body>
+            <declare name="result" type="Boolean" array="False" size="" />
+            <assign variable="result" expression="patientName &lt;&gt; &quot;&quot; and age &gt;= 0 and age &lt;= 120 and reasonForVisit &lt;&gt; &quot;&quot;" />
+            <return expression="result" />
+        </body>
+    </function>
+    <function name="ValidateVisitType" type="Boolean" variable="result" access="public">
+        <parameters>
+            <parameter name="visitType" type="String" array="False" byreference="False" />
+        </parameters>
+        <body>
+            <declare name="result" type="Boolean" array="False" size="" />
+            <assign variable="result" expression="visitType = &quot;ANC&quot; or visitType = &quot;POSTNATAL&quot; or visitType = &quot;IMMUNIZATION&quot; or visitType = &quot;GENERAL&quot;" />
+            <return expression="result" />
+        </body>
+    </function>
+    <function name="PriorityLabel" type="String" variable="result" access="public">
+        <parameters>
+            <parameter name="urgentFlag" type="Boolean" array="False" byreference="False" />
+        </parameters>
+        <body>
+            <declare name="result" type="String" array="False" size="" />
+            <if expression="urgentFlag = True">
+                <then>
+                    <assign variable="result" expression="&quot;URGENT FLAG - ALERT QUALIFIED CLINICAL STAFF&quot;" />
+                </then>
+                <else>
+                    <assign variable="result" expression="&quot;ROUTINE QUEUE&quot;" />
+                </else>
+            </if>
+            <return expression="result" />
+        </body>
+    </function>
+</flowgorithm>
