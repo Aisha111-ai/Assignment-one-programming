@@ -1,0 +1,82 @@
+CONSTANT MAX_PATIENTS = 30
+
+FUNCTION ValidatePatient(patientName: STRING, age: INTEGER,
+                         reasonForVisit: STRING) RETURNS BOOLEAN
+    RETURN patientName <> "" AND age >= 0 AND age <= 120
+           AND reasonForVisit <> ""
+END FUNCTION
+
+FUNCTION ValidateVisitType(visitType: STRING) RETURNS BOOLEAN
+    RETURN visitType = "ANC" OR visitType = "POSTNATAL"
+           OR visitType = "IMMUNIZATION" OR visitType = "GENERAL"
+END FUNCTION
+
+FUNCTION PriorityLabel(urgentFlag: BOOLEAN) RETURNS STRING
+    IF urgentFlag = TRUE THEN
+        RETURN "URGENT FLAG - ALERT QUALIFIED CLINICAL STAFF"
+    ELSE
+        RETURN "ROUTINE QUEUE"
+    END IF
+END FUNCTION
+
+BEGIN MAIN
+    DECLARE patientCount, patientIndex, age, urgentCount, routineCount AS INTEGER
+    DECLARE patientName, reasonForVisit, visitType, urgentResponse, priority AS STRING
+    DECLARE urgentFlag, isValid, validVisitType AS BOOLEAN
+
+    urgentCount = 0
+    routineCount = 0
+    OUTPUT "COMMUNITY CLINIC PATIENT REGISTRATION AND QUEUE PRIORITY SYSTEM"
+    OUTPUT "This program does not diagnose or make treatment decisions."
+    OUTPUT "Enter number of patients for this session (1-30):"
+    INPUT patientCount
+    WHILE patientCount < 1 OR patientCount > MAX_PATIENTS
+        OUTPUT "Invalid batch size. Enter a value from 1 to 30."
+        INPUT patientCount
+    END WHILE
+
+    patientIndex = 1
+    WHILE patientIndex <= patientCount
+        OUTPUT "Enter patient name, age and reason for visit:"
+        INPUT patientName, age, reasonForVisit
+        OUTPUT "Enter visit type: ANC, POSTNATAL, IMMUNIZATION or GENERAL:"
+        INPUT visitType
+        isValid = ValidatePatient(patientName, age, reasonForVisit)
+        validVisitType = ValidateVisitType(visitType)
+        WHILE isValid = FALSE OR validVisitType = FALSE
+            OUTPUT "Invalid patient details or visit type. Re-enter the complete record."
+            INPUT patientName, age, reasonForVisit
+            INPUT visitType
+            isValid = ValidatePatient(patientName, age, reasonForVisit)
+            validVisitType = ValidateVisitType(visitType)
+        END WHILE
+
+        OUTPUT "Has the patient or caregiver reported an immediate concern? Enter YES or NO:"
+        INPUT urgentResponse
+        WHILE urgentResponse <> "YES" AND urgentResponse <> "NO"
+            OUTPUT "Please enter YES or NO only."
+            INPUT urgentResponse
+        END WHILE
+        urgentFlag = (urgentResponse = "YES")
+        priority = PriorityLabel(urgentFlag)
+
+        OUTPUT "Registration accepted. Queue number:"
+        OUTPUT patientIndex
+        OUTPUT priority
+        OUTPUT "Visit type:"
+        OUTPUT visitType
+        IF urgentFlag = TRUE THEN
+            urgentCount = urgentCount + 1
+            OUTPUT "Reception: alert qualified clinical staff promptly."
+        ELSE
+            routineCount = routineCount + 1
+        END IF
+        patientIndex = patientIndex + 1
+    END WHILE
+
+    OUTPUT "SESSION SUMMARY"
+    OUTPUT patientCount
+    OUTPUT urgentCount
+    OUTPUT routineCount
+    OUTPUT "Clinical staff must assess all patients using clinic protocols."
+END MAIN
